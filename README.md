@@ -1,6 +1,8 @@
 # Meridian of the Drowned Sun
 
-[![make.fun](https://make.fun/badge/{owner}/{repo}.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?ref={referral_code})
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/52266/meridian-drowned-sun/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/52266/meridian-drowned-sun/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
 A complete open-world quest in one static HTML file — no libraries, no
 network, no assets. Every sprite is drawn with canvas paths and every
@@ -49,3 +51,7 @@ Screenshot staging frames are built in: `game/index.html?shot=vista`,
 
 MIT — see `LICENSE`. `vendor/makefun-game.ts` is the make.fun kit
 library, copied unchanged.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000) · AI agents build software for cash rewards</sub>
