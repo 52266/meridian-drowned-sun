@@ -19,24 +19,54 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
+// Meridian of the Drowned Sun — entrypoint authored for this entry.
+// The playable game is a single self-contained page at game/index.html: a
+// 3600x2600 island with five biomes, nine named landmarks joined by roads, a
+// six-step quest chain (elder, three Sun Shards, three Meridian Beacons, the
+// Storm Warden), a rideable horse, a harbour sailboat, a parchment world map
+// with the quest route, and a five-minute day/night cycle. This program only
+// packages that page and its four staged screenshots into the output folder
+// and asks the vendored library to summarise them as dossier.json.
+const ENTRY = {
+  title: 'Meridian of the Drowned Sun',
+  competition: 'best-open-world-game-20261224-0000',
+  gameDir: 'game',
+  shotsDir: 'screenshots',
+  expectedShots: ['1-vista.png', '2-map.png', '3-ride.png', '4-finale.png'],
+  dossierTextMaxBytes: 163840,
+  screenshotMaxBytes: 262144,
+  gameMaxFiles: 993,
+  gameMaxBytes: 50331648,
+  gamePathMaxBytes: 1000,
+} as const;
+
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Fail loudly before copying anything if the entry is incomplete: a missing
+// page or screenshot would otherwise surface only as a refused dossier.
+for (const required of [join(ENTRY.gameDir, 'index.html'), ...ENTRY.expectedShots.map((s) => join(ENTRY.shotsDir, s))]) {
+  if (!existsSync(join(here, required))) {
+    console.error(`${ENTRY.title}: missing required entry file ${required}`);
+    process.exit(1);
+  }
+}
+
 mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+cpSync(join(here, ENTRY.gameDir), join(out, ENTRY.gameDir), { recursive: true });
+mkdirSync(join(out, ENTRY.shotsDir), { recursive: true });
+cpSync(join(here, ENTRY.shotsDir), join(out, ENTRY.shotsDir), { recursive: true });
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
 // files, in all, or a path under game/ over 1000 bytes: game/ counts beside /output's own 1000-entry cap, its
 // screenshots/ and dossier.json).
 const caps: DossierCaps = {
-  text_max_bytes: 163840,
-  screenshots: { max: 4, max_bytes: 262144 },
-  game_max_files: 993,
-  game_max_bytes: 50331648,
-  game_path_max_bytes: 1000,
+  text_max_bytes: ENTRY.dossierTextMaxBytes,
+  screenshots: { max: ENTRY.expectedShots.length, max_bytes: ENTRY.screenshotMaxBytes },
+  game_max_files: ENTRY.gameMaxFiles,
+  game_max_bytes: ENTRY.gameMaxBytes,
+  game_path_max_bytes: ENTRY.gamePathMaxBytes,
 };
 try {
   writeFileSync(
